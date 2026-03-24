@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashoka Tree — Saraca Asoca</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Devanagari+Sangam+MN&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --leaf: #4a8c5c;
+    --spring: #7bc67e;
+    --bloom: #e8570e;
+    --gold: #d4a847;
+    --copper: #b87333;
+    --cream: #fdf6e3;
+    --parchment: #f5ecd7;
+    --bark: #6b4226;
+    --shadow: rgba(10,30,15,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--forest);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ===== ANIMATED BG ===== */
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden;
+    background: radial-gradient(ellipse at 20% 50%, #0f2a1a 0%, #0a1a0f 60%, #050d07 100%);
+  }
+
+  .leaf-particle {
+    position: absolute;
+    width: 8px; height: 20px;
+    background: linear-gradient(135deg, var(--leaf), var(--spring));
+    border-radius: 50% 10% 50% 10%;
+    opacity: 0;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-60px) rotate(0deg) translateX(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(60px); opacity: 0; }
+  }
+
+  /* Generate 20 leaves with JS */
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; z-index: 2;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 60px 20px 80px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(74,140,92,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 20%, rgba(232,87,14,0.08) 0%, transparent 60%);
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(123,198,126,0.3);
+    border-radius: 100px;
+    padding: 8px 22px;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--spring);
+    margin-bottom: 32px;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+
+  .badge span { font-size: 1rem; }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+
+  .hero-title .line1 { display: block; color: var(--cream); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--bloom) 0%, var(--gold) 50%, var(--copper) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-style: italic;
+  }
+
+  .hero-subtitle {
+    margin-top: 20px;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: rgba(253,246,227,0.55);
+    font-style: italic;
+    letter-spacing: 0.05em;
+    animation: fadeUp 1s ease 0.8s both;
+  }
+
+  .hero-names {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--spring);
+    opacity: 0.8;
+    animation: fadeUp 1s ease 1s both;
+  }
+
+  .divider {
+    margin: 40px auto;
+    width: 120px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: fadeUp 1s ease 1.2s both;
+  }
+
+  .hero-meta {
+    display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 1s ease 1.4s both;
+  }
+
+  .meta-item {
+    text-align: center;
+  }
+
+  .meta-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--spring);
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+
+  .meta-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(253,246,227,0.35);
+    animation: fadeUp 1s ease 2s both;
+  }
+
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    position: relative; z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 30px;
+  }
+
+  .section-inner {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .section-inner.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--bloom);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-tag::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(232,87,14,0.4), transparent);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 40px;
+    line-height: 1.1;
+  }
+
+  .section-title em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  /* ===== FULL-WIDTH STRIP ===== */
+  .strip {
+    position: relative; z-index: 2;
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid rgba(123,198,126,0.1);
+    border-bottom: 1px solid rgba(123,198,126,0.1);
+  }
+
+  /* ===== BASIC INFO CARDS ===== */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: rgba(123,198,126,0.1);
+    border: 1px solid rgba(123,198,126,0.15);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+
+  .info-card {
+    background: rgba(10,30,15,0.8);
+    padding: 28px 24px;
+    transition: background 0.3s;
+  }
+
+  .info-card:hover { background: rgba(45,90,61,0.4); }
+
+  .info-card .icon { font-size: 1.8rem; margin-bottom: 10px; }
+  .info-card .label {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--spring); opacity: 0.6; margin-bottom: 6px;
+  }
+  .info-card .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; color: var(--cream); font-weight: 600;
+  }
+
+  .intro-text {
+    font-size: 1.2rem;
+    line-height: 1.9;
+    color: rgba(253,246,227,0.75);
+    max-width: 720px;
+  }
+
+  .intro-text strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ===== CULTURE ===== */
+  .culture-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .culture-item {
+    background: rgba(45,90,61,0.2);
+    border: 1px solid rgba(123,198,126,0.15);
+    border-radius: 12px;
+    padding: 24px 22px;
+    display: flex; align-items: flex-start; gap: 16px;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .culture-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(123,198,126,0.4);
+  }
+
+  .culture-item .ci-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .culture-item .ci-text {
+    font-size: 1rem; line-height: 1.6;
+    color: rgba(253,246,227,0.75);
+  }
+
+  /* ===== PHYSICAL ===== */
+  .physical-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  @media (max-width: 640px) {
+    .physical-grid { grid-template-columns: 1fr; }
+  }
+
+  .stat-row {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  .stat-bar-item { }
+  .stat-label-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .stat-name { font-size: 0.9rem; color: rgba(253,246,227,0.7); display: flex; align-items: center; gap: 8px; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 0.9rem; color: var(--gold); }
+  .stat-bar-bg {
+    height: 4px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--leaf), var(--spring));
+    width: 0; transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flavor-box {
+    background: rgba(45,90,61,0.15);
+    border: 1px solid rgba(123,198,126,0.12);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .flavor-box p {
+    font-size: 1.05rem; line-height: 1.85;
+    color: rgba(253,246,227,0.7);
+    font-style: italic;
+  }
+
+  .flavor-box p strong { color: var(--bloom); font-style: normal; }
+
+  /* ===== USES ===== */
+  .uses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .use-card {
+    background: rgba(10,30,15,0.6);
+    border: 1px solid rgba(212,168,71,0.15);
+    border-radius: 14px;
+    padding: 28px 22px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .use-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  .use-card .uc-icon { font-size: 2rem; margin-bottom: 12px; }
+  .use-card .uc-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--gold);
+    margin-bottom: 8px; font-weight: 700;
+  }
+  .use-card .uc-desc {
+    font-size: 0.88rem; line-height: 1.65;
+    color: rgba(253,246,227,0.6);
+  }
+
+  /* ===== AYURVEDA ===== */
+  .ayur-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  @media (max-width: 640px) {
+    .ayur-wrap { grid-template-columns: 1fr; }
+  }
+
+  .ayur-items { display: flex; flex-direction: column; gap: 16px; }
+
+  .ayur-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px;
+    background: rgba(184,115,51,0.08);
+    border-left: 3px solid var(--copper);
+    border-radius: 0 10px 10px 0;
+    transition: background 0.3s;
+  }
+
+  .ayur-item:hover { background: rgba(184,115,51,0.15); }
+
+  .ayur-item .ai-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .ayur-item .ai-text {
+    font-size: 0.95rem; line-height: 1.6;
+    color: rgba(253,246,227,0.75);
+  }
+
+  .ashokarishta-box {
+    background: linear-gradient(135deg, rgba(184,115,51,0.12), rgba(212,168,71,0.08));
+    border: 1px solid rgba(212,168,71,0.25);
+    border-radius: 16px;
+    padding: 36px;
+    text-align: center;
+  }
+
+  .ashokarishta-box .ab-icon { font-size: 3rem; margin-bottom: 16px; }
+  .ashokarishta-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .ashokarishta-box p {
+    font-size: 0.95rem; line-height: 1.7;
+    color: rgba(253,246,227,0.65);
+  }
+
+  /* ===== MEDICINAL ===== */
+  .med-pills {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 30px;
+  }
+
+  .pill {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(74,140,92,0.15);
+    border: 1px solid rgba(123,198,126,0.25);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 0.88rem;
+    color: var(--spring);
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  .pill:hover { background: rgba(74,140,92,0.3); transform: scale(1.04); }
+  .pill span { font-size: 1rem; }
+
+  .antioxidant-note {
+    background: rgba(123,198,126,0.06);
+    border: 1px solid rgba(123,198,126,0.15);
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: rgba(253,246,227,0.65);
+    font-style: italic;
+  }
+
+  /* ===== ENV BENEFITS ===== */
+  .env-hexes {
+    display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;
+  }
+
+  .env-hex {
+    background: rgba(45,90,61,0.25);
+    border: 1px solid rgba(123,198,126,0.2);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    min-width: 160px;
+    flex: 1;
+    transition: transform 0.3s, background 0.3s;
+  }
+
+  .env-hex:hover {
+    transform: translateY(-8px) rotate(-1deg);
+    background: rgba(45,90,61,0.45);
+  }
+
+  .env-hex .eh-icon { font-size: 2.2rem; margin-bottom: 10px; }
+  .env-hex .eh-label {
+    font-size: 0.88rem;
+    color: rgba(253,246,227,0.65);
+    line-height: 1.4;
+  }
+
+  /* ===== PRECAUTIONS ===== */
+  .prec-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .prec-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 18px 22px;
+    background: rgba(180,30,30,0.07);
+    border: 1px solid rgba(200,60,60,0.15);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(253,246,227,0.7);
+    transition: background 0.3s;
+  }
+
+  .prec-item:hover { background: rgba(180,30,30,0.12); }
+  .prec-item .pi-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+  /* ===== STUDENTS ===== */
+  .students-section {
+    background: rgba(255,255,255,0.015);
+    border-top: 1px solid rgba(123,198,126,0.1);
+  }
+
+  .students-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .student-card {
+    background: rgba(10,30,15,0.6);
+    border: 1px solid rgba(123,198,126,0.1);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+
+  .student-card:hover {
+    border-color: rgba(123,198,126,0.35);
+    transform: translateX(4px);
+  }
+
+  .student-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: rgba(123,198,126,0.3);
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .student-info { min-width: 0; }
+  .student-name {
+    font-size: 0.92rem; font-weight: 600;
+    color: var(--cream); margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .student-enroll {
+    font-size: 0.72rem; letter-spacing: 0.05em;
+    color: var(--spring); opacity: 0.6;
+  }
+
+  /* ===== CONCLUSION ===== */
+  .conclusion {
+    text-align: center;
+    padding: 100px 30px;
+    position: relative; z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .conclusion-icon {
+    font-size: 4rem;
+    margin-bottom: 24px;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .conclusion h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--cream);
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .conclusion p {
+    font-size: 1.05rem; line-height: 1.9;
+    color: rgba(253,246,227,0.65);
+    margin-bottom: 40px;
+  }
+
+  .thank-you {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-style: italic;
+    background: linear-gradient(135deg, var(--bloom), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+    background-size: 200% auto;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  /* ===== FOOTER LINE ===== */
+  footer {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(253,246,227,0.2);
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== ORNAMENTAL RING ===== */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(123,198,126,0.08);
+    animation: ringPulse 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ringPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.4; }
+    50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.8; }
+  }
+
+  /* ===== BOTANICAL ORNAMENT ===== */
+  .ornament {
+    text-align: center;
+    font-size: 2rem;
+    opacity: 0.25;
+    margin: 30px 0;
+    letter-spacing: 1rem;
+  }
+
+  /* stagger children */
+  .culture-list li:nth-child(1) { transition-delay: 0.1s; }
+  .culture-list li:nth-child(2) { transition-delay: 0.2s; }
+  .culture-list li:nth-child(3) { transition-delay: 0.3s; }
+  .culture-list li:nth-child(4) { transition-delay: 0.4s; }
+  .culture-list li:nth-child(5) { transition-delay: 0.5s; }
+</style>
+</head>
+<body>
+
+<!-- Animated BG -->
+<div class="bg-canvas" id="bgCanvas">
+  <div class="ring" style="width:300px;height:300px;top:30%;left:15%;animation-delay:0s;"></div>
+  <div class="ring" style="width:500px;height:500px;top:60%;left:80%;animation-delay:2s;"></div>
+  <div class="ring" style="width:200px;height:200px;top:10%;left:70%;animation-delay:4s;"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge"><span>🌿</span> Planted by Evergreen Fifteen &nbsp;·&nbsp; Group 05 <span>🌳</span></div>
+  <h1 class="hero-title">
+    <span class="line1">Ashoka Tree</span>
+    <span class="line2">Saraca Asoca</span>
+  </h1>
+  <p class="hero-subtitle">सीता अशोक &nbsp;·&nbsp; Piodasses &nbsp;·&nbsp; Remover of Sorrow</p>
+  <p class="hero-names">B. Tech Mining · Session 2025–29</p>
+  <div class="divider"></div>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <div class="meta-label">Date of Plantation</div>
+      <div class="meta-value">17 / 02 / 2026</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Family</div>
+      <div class="meta-value">Fabaceae</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Origin</div>
+      <div class="meta-value">India & SE Asia</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">Group</div>
+      <div class="meta-value">05</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- BASIC INFO -->
+<div class="strip">
+  <section class="section">
+    <div class="section-inner" data-animate>
+      <div class="section-tag">01 &mdash; Identity</div>
+      <h2 class="section-title">Basic <em>Information</em></h2>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="icon">🌿</div>
+          <div class="label">Scientific Name</div>
+          <div class="value">Saraca asoca</div>
+        </div>
+        <div class="info-card">
+          <div class="icon">🌳</div>
+          <div class="label">Common Name</div>
+          <div class="value">Ashoka Tree</div>
+        </div>
+        <div class="info-card">
+          <div class="icon">🌸</div>
+          <div class="label">Hindi Name</div>
+          <div class="value">सीता अशोक</div>
+        </div>
+        <div class="info-card">
+          <div class="icon">🏛️</div>
+          <div class="label">Greek Name</div>
+          <div class="value">Piodasses</div>
+        </div>
+        <div class="info-card">
+          <div class="icon">🧬</div>
+          <div class="label">Family</div>
+          <div class="value">Fabaceae</div>
+        </div>
+        <div class="info-card">
+          <div class="icon">📍</div>
+          <div class="label">Native Region</div>
+          <div class="value">India & South-East Asia</div>
+        </div>
+      </div>
+      <p class="intro-text">
+        The Ashoka tree is an <strong>evergreen ornamental tree</strong> widely grown in India.
+        The word <strong>"Ashoka"</strong> means <strong>"remover of sorrow."</strong>
+        It grows well in tropical and humid climates. Due to its beauty and sacred value,
+        it is commonly planted in gardens, temples, and parks.
+        It is considered one of the <strong>most sacred trees in Indian tradition.</strong>
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- CULTURE -->
+<section class="section">
+  <div class="section-inner" data-animate>
+    <div class="section-tag">02 &mdash; Heritage</div>
+    <h2 class="section-title">Importance in <em>Culture</em></h2>
+    <p style="font-size:1rem;color:rgba(253,246,227,0.6);margin-bottom:32px;line-height:1.8;">
+      The Ashoka tree has deep roots in Indian mythology and culture.
+      Because of its spiritual value, it is respected and protected in many regions.
+    </p>
+    <ul class="culture-list">
+      <li class="culture-item">
+        <span class="ci-icon">🌸</span>
+        <span class="ci-text">Mentioned in the epic <strong style="color:var(--gold)">Ramayana</strong>, where Goddess Sita stayed in the Ashoka Vatika.</span>
+      </li>
+      <li class="culture-item">
+        <span class="ci-icon">❤️</span>
+        <span class="ci-text">Symbol of <strong style="color:var(--gold)">love, happiness, and prosperity.</strong></span>
+      </li>
+      <li class="culture-item">
+        <span class="ci-icon">🛕</span>
+        <span class="ci-text">Often planted near <strong style="color:var(--gold)">temples and holy places.</strong></span>
+      </li>
+      <li class="culture-item">
+        <span class="ci-icon">🌱</span>
+        <span class="ci-text">Represents <strong style="color:var(--gold)">fertility and positive energy.</strong></span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- PHYSICAL -->
+<div class="strip">
+  <section class="section">
+    <div class="section-inner" data-animate>
+      <div class="section-tag">03 &mdash; Morphology</div>
+      <h2 class="section-title">Physical <em>Description</em></h2>
+      <div class="physical-grid">
+        <div class="stat-row">
+          <div class="stat-bar-item">
+            <div class="stat-label-row">
+              <span class="stat-name">🌳 Height</span>
+              <span class="stat-val">6 – 10 metres</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" data-width="70%"></div></div>
+          </div>
+          <div class="stat-bar-item" style="margin-top:16px;">
+            <div class="stat-label-row">
+              <span class="stat-name">🍃 Leaves</span>
+              <span class="stat-val">Long & Smooth</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" data-width="85%"></div></div>
+          </div>
+          <div class="stat-bar-item" style="margin-top:16px;">
+            <div class="stat-label-row">
+              <span class="stat-name">🌼 Bloom Season</span>
+              <span class="stat-val">Feb – April</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" data-width="40%"></div></div>
+          </div>
+          <div class="stat-bar-item" style="margin-top:16px;">
+            <div class="stat-label-row">
+              <span class="stat-name">🪵 Bark</span>
+              <span class="stat-val">Brown & Smooth</span>
+            </div>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" data-width="55%"></div></div>
+          </div>
+        </div>
+        <div class="flavor-box">
+          <p>
+            The Ashoka tree is <strong>medium-sized and very attractive</strong>.
+            Its leaves are long, smooth, and dark green — with young leaves appearing in a striking
+            <strong>copper-red</strong> hue. The flowers bloom in bright
+            <strong>orange to red clusters</strong> from February to April,
+            filling the surroundings with fragrance. Its dense foliage makes it an
+            exceptional decorative tree for gardens and sacred spaces.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- AYURVEDA -->
+<section class="section">
+  <div class="section-inner" data-animate>
+    <div class="section-tag">04 &mdash; Traditional Medicine</div>
+    <h2 class="section-title">Ayurvedic <em>Uses</em></h2>
+    <div class="ayur-wrap">
+      <div class="ayur-items">
+        <div class="ayur-item">
+          <span class="ai-icon">💊</span>
+          <span class="ai-text">The <strong>bark</strong> is used to prepare herbal medicines.</span>
+        </div>
+        <div class="ayur-item">
+          <span class="ai-icon">🩺</span>
+          <span class="ai-text">Helps in managing <strong>menstrual disorders.</strong></span>
+        </div>
+        <div class="ayur-item">
+          <span class="ai-icon">🩸</span>
+          <span class="ai-text">Controls <strong>excessive bleeding.</strong></span>
+        </div>
+        <div class="ayur-item">
+          <span class="ai-icon">🏥</span>
+          <span class="ai-text">Supports <strong>uterine health.</strong></span>
+        </div>
+      </div>
+      <div class="ashokarishta-box">
+        <div class="ab-icon">🧪</div>
+        <h3>Ashokarishta</h3>
+        <p>A famous Ayurvedic medicine called <strong>Ashokarishta</strong> is made from its bark. In Ayurveda, the Ashoka tree is <strong>highly valued, especially for women's health.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDICINAL USES -->
+<div class="strip">
+  <section class="section">
+    <div class="section-inner" data-animate>
+      <div class="section-tag">05 &mdash; Health Benefits</div>
+      <h2 class="section-title">Medicinal <em>Properties</em></h2>
+      <p style="font-size:1rem;color:rgba(253,246,227,0.55);margin-bottom:28px;">Scientific studies show several health benefits:</p>
+      <div class="med-pills">
+        <div class="pill"><span>🔬</span> Anti-inflammatory — reduces swelling</div>
+        <div class="pill"><span>💉</span> Pain-relieving properties</div>
+        <div class="pill"><span>🌿</span> Helpful in skin diseases</div>
+        <div class="pill"><span>🫁</span> Improves digestion</div>
+        <div class="pill"><span>🩸</span> Supports diabetes management</div>
+      </div>
+      <div class="antioxidant-note">
+        🛡️ It contains <strong>antioxidants</strong> that protect the body from harmful free radicals.
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ENV BENEFITS -->
+<section class="section">
+  <div class="section-inner" data-animate>
+    <div class="section-tag">06 &mdash; Environment</div>
+    <h2 class="section-title">Environmental <em>Benefits</em></h2>
+    <p style="font-size:1rem;color:rgba(253,246,227,0.55);margin-bottom:36px;">Apart from medicinal uses, the Ashoka tree is both eco-friendly and ornamental.</p>
+    <div class="env-hexes">
+      <div class="env-hex">
+        <div class="eh-icon">🌬️</div>
+        <div class="eh-label">Improves Air Quality</div>
+      </div>
+      <div class="env-hex">
+        <div class="eh-icon">🌱</div>
+        <div class="eh-label">Produces Oxygen</div>
+      </div>
+      <div class="env-hex">
+        <div class="eh-icon">🌳</div>
+        <div class="eh-label">Provides Shade</div>
+      </div>
+      <div class="env-hex">
+        <div class="eh-icon">🐦</div>
+        <div class="eh-label">Shelter for Birds & Insects</div>
+      </div>
+      <div class="env-hex">
+        <div class="eh-icon">🌺</div>
+        <div class="eh-label">Enhances Beauty of Gardens & Parks</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECAUTIONS -->
+<div class="strip">
+  <section class="section">
+    <div class="section-inner" data-animate>
+      <div class="section-tag">07 &mdash; Safety</div>
+      <h2 class="section-title">⚠️ Precau<em>tions</em></h2>
+      <div class="prec-list">
+        <div class="prec-item">
+          <span class="pi-icon">🚫</span>
+          Use medicinal products only under <strong>medical guidance.</strong>
+        </div>
+        <div class="prec-item">
+          <span class="pi-icon">🤰</span>
+          <strong>Pregnant women</strong> should consult a doctor before use.
+        </div>
+        <div class="prec-item">
+          <span class="pi-icon">⚖️</span>
+          Excess consumption may cause <strong>side effects.</strong>
+        </div>
+        <div class="prec-item">
+          <span class="pi-icon">❗</span>
+          Avoid use in case of <strong>allergies.</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- STUDENTS -->
+<div class="students-section">
+  <section class="section">
+    <div class="section-inner" data-animate>
+      <div class="section-tag">08 &mdash; Team</div>
+      <h2 class="section-title">Student <em>Details</em></h2>
+      <div class="students-grid">
+        <div class="student-card"><div class="student-num">01</div><div class="student-info"><div class="student-name">Prem Kumar</div><div class="student-enroll">BT/MiE/25/012</div></div></div>
+        <div class="student-card"><div class="student-num">02</div><div class="student-info"><div class="student-name">Sushil Kumar</div><div class="student-enroll">BT/MiE/25/047</div></div></div>
+        <div class="student-card"><div class="student-num">03</div><div class="student-info"><div class="student-name">Bittu Kumar</div><div class="student-enroll">BT/MiE/25/048</div></div></div>
+        <div class="student-card"><div class="student-num">04</div><div class="student-info"><div class="student-name">Vikash Kr. Mahto</div><div class="student-enroll">BT/MiE/25/033</div></div></div>
+        <div class="student-card"><div class="student-num">05</div><div class="student-info"><div class="student-name">Ashmit Kr. Singh</div><div class="student-enroll">BT/MiE/25/036</div></div></div>
+        <div class="student-card"><div class="student-num">06</div><div class="student-info"><div class="student-name">Ajeet Kumar</div><div class="student-enroll">BT/MiE/25/064</div></div></div>
+        <div class="student-card"><div class="student-num">07</div><div class="student-info"><div class="student-name">Omlesh Kumar</div><div class="student-enroll">BT/MiE/25/065</div></div></div>
+        <div class="student-card"><div class="student-num">08</div><div class="student-info"><div class="student-name">Sujit Yadav</div><div class="student-enroll">BT/MIE/25/056</div></div></div>
+        <div class="student-card"><div class="student-num">09</div><div class="student-info"><div class="student-name">Suraj Prajapati</div><div class="student-enroll">BT/MIE/25/071</div></div></div>
+        <div class="student-card"><div class="student-num">10</div><div class="student-info"><div class="student-name">Piyush Kumar</div><div class="student-enroll">BT/MIE/25/124</div></div></div>
+        <div class="student-card"><div class="student-num">11</div><div class="student-info"><div class="student-name">Rahul Kumar</div><div class="student-enroll">BT/MIE/25/122</div></div></div>
+        <div class="student-card"><div class="student-num">12</div><div class="student-info"><div class="student-name">Aman Kumar</div><div class="student-enroll">BT/MIE/25/136</div></div></div>
+        <div class="student-card"><div class="student-num">13</div><div class="student-info"><div class="student-name">Rohan Kumar</div><div class="student-enroll">BT/MIE/25/087</div></div></div>
+        <div class="student-card"><div class="student-num">14</div><div class="student-info"><div class="student-name">Rishav Kumar Singh</div><div class="student-enroll">BT/MIE/25/135</div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CONCLUSION -->
+<section class="conclusion">
+  <div class="section-inner" data-animate>
+    <div class="conclusion-icon">🌳</div>
+    <h2>A Tree of Culture,<br>Medicine & Nature</h2>
+    <p>
+      The Ashoka tree is not just a beautiful ornamental plant but also a <strong style="color:var(--gold)">symbol of cultural heritage and traditional medicine.</strong>
+      It plays an important role in Ayurveda, mythology, and environmental conservation.
+      Planting and protecting the Ashoka tree helps preserve both nature and tradition. 🌿✨
+    </p>
+    <div class="thank-you">✨ 𝐓𝐇𝐀𝐍𝐊 𝐘𝐎𝐔 ✨</div>
+  </div>
+</section>
+
+<footer>
+  🌿 Evergreen Fifteen &nbsp;·&nbsp; B. Tech Mining 2025–29 &nbsp;·&nbsp; Group 05 &nbsp;·&nbsp; Planted 17.02.2026
+</footer>
+
+<script>
+  // Falling leaves
+  const canvas = document.getElementById('bgCanvas');
+  for (let i = 0; i < 18; i++) {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf-particle';
+    leaf.style.cssText = `
+      left: ${Math.random() * 100}%;
+      animation-duration: ${8 + Math.random() * 12}s;
+      animation-delay: ${Math.random() * 12}s;
+      width: ${6 + Math.random() * 6}px;
+      height: ${14 + Math.random() * 12}px;
+      opacity: 0;
+    `;
+    canvas.appendChild(leaf);
+  }
+
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Trigger bar fills
+        entry.target.querySelectorAll('.stat-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width;
+        });
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
